@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sense4safety | Patient Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c5e92;
+            --primary-light: #4a7fb8;
+            --secondary: #6c9dce;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --card-bg: #ffffff;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+            --sense-color: #5cdb95;
+            --four-color: #4dc9e6;
+            --safety-color: #5cdb95;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Welcome Page Styles */
+        #welcome-page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 2rem;
+            background: linear-gradient(120deg, #1a3a5f 0%, #2c5e92 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            z-index: 2;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-transform: lowercase;
+        }
+
+        .logo a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo .sense {
+            color: var(--sense-color);
+        }
+
+        .logo .four {
+            color: var(--four-color);
+        }
+
+        .logo .safety {
+            color: var(--safety-color);
+        }
+
+        .welcome-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            text-align: center;
+            padding: 2rem;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .welcome-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            max-width: 700px;
+        }
+
+        .patient-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--box-shadow);
+        }
+
+        .patient-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .patient-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .patient-details {
+            text-align: left;
+        }
+
+        .patient-name {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .patient-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .welcome-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .enter-btn {
+            background: var(--sense-color);
+            color: var(--dark);
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 2.5rem;
+            box-shadow: 0 5px 20px rgba(92, 219, 149, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(92, 219, 149, 0.4);
+            background: #4dc481;
+        }
+
+        .medical-icon {
+            position: absolute;
+            opacity: 0.03;
+            font-size: 25rem;
+            z-index: 1;
+        }
+
+        .icon-1 { top: 10%; left: 5%; }
+        .icon-2 { top: 30%; right: 10%; }
+        .icon-3 { bottom: 20%; left: 15%; }
+
+        /* Dashboard Styles */
+        #dashboard {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 1.2rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .patient-info-dash {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .patient-name-dash {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .patient-id {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 15px;
+        }
+
+        .patient-id span {
+            background: rgba(255,255,255,0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .comms-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .comms-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .date-range {
+            color: var(--gray);
+            font-size: 0.95rem;
+            background: var(--light);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .status-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.8rem 1.5rem;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            opacity: 0.2;
+        }
+
+        .status-card.moderate {
+            border-left-color: var(--warning);
+        }
+
+        .status-card.moderate::before {
+            background: var(--warning);
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .status-card h3 {
+            color: var(--gray);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .status-note {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--gray);
+            background: rgba(127, 140, 141, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .moderate-indicator {
+            color: var(--warning);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            margin-bottom: 2.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            background: var(--card-bg);
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 140px;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #f1f3f4;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .chart-container:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chart-title i {
+            color: var(--primary);
+            background: rgba(74, 144, 226, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-top: 1.5rem;
+        }
+
+        .metric-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .metric-card h4 {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-note {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--gray);
+            padding: 3.5rem;
+            background: rgba(127, 140, 141, 0.05);
+            border-radius: var(--border-radius);
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            opacity: 0.3;
+        }
+
+        .alert-item {
+            background: #fffaf0;
+            border: 1px solid #ffeeba;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .alert-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--warning);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .alert-icon.heart {
+            background: var(--danger);
+        }
+
+        .alert-content h4 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .alert-content p {
+            color: #333;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .recommendation {
+            background: rgba(243, 156, 18, 0.1);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--dark);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .recommendation i {
+            color: var(--warning);
+            margin-top: 3px;
+        }
+
+        .explanation-panel {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            margin-top: 2.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .explanation-panel h3 {
+            color: var(--dark);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .explanation-panel h3 i {
+            color: var(--primary);
+        }
+
+        .term-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .term-item {
+            padding: 1.2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .term-item h4 {
+            color: var(--primary);
+            margin-bottom: 0.6rem;
+            font-size: 1.05rem;
+        }
+
+        .term-item p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            margin-top: 2rem;
+        }
+
+        .quarter-explanation {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .quarter-item {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 1.2rem;
+            width: 220px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quarter-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .quarter-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .quarter-item.active .quarter-title,
+        .quarter-item.active .quarter-range,
+        .quarter-item.active .quarter-desc {
+            color: white;
+        }
+
+        .quarter-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .quarter-range {
+            font-size: 1rem;
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .quarter-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Communication Panel Styles */
+        .comms-panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .comms-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .comms-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .comms-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .comms-tab {
+            padding: 0.8rem 1.5rem;
+            background: var(--light);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .comms-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .message-item {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+
+        .message-sender {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .message-time {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .message-content {
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reply-btn {
+            background: rgba(74, 144, 226, 0.1);
+            color: var(--primary);
+        }
+
+        .delete-btn {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .compose-area {
+            margin-top: 2rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 1.5rem;
+        }
+
+        .compose-header {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            margin: 1.5rem 0;
+            gap: 1rem;
+        }
+
+        .view-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--light);
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .success-message {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .header {
+                padding: 1rem 1.5rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .patient-info-dash {
+                text-align: center;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .welcome-title {
+                font-size: 2.5rem;
+            }
+
+            .welcome-subtitle {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .status-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+
+            .chart-container {
+                padding: 1.5rem;
+            }
+
+            .patient-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .patient-details {
+                text-align: center;
+            }
+
+            .quarter-explanation {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="welcome-page">
+        <div class="welcome-header">
+            <div class="logo">
+                <a href="#" id="home-logo-welcome">
+                    <span class="sense">sense</span>
+                    <span class="four">4</span>
+                    <span class="safety">safety</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="welcome-content">
+            <h1 class="welcome-title">Welcome to Your Safety Dashboard</h1>
+            <p class="welcome-subtitle">Your personalized safety monitoring platform designed to help you and your care team track important metrics</p>
+
+            <div class="patient-card">
+                <div class="patient-info">
+                    <div class="patient-avatar">SM</div>
+                    <div class="patient-details">
+                        <div class="patient-name">Sarah Martinez</div>
+                        <div class="patient-meta">
+                            <span>ID: P7439</span>
+                            <span>Room: C-204</span>
+                            <span>Age: 47</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="welcome-stats">
+                    <div class="stat-card">
+                        <div class="stat-value">5,247</div>
+                        <div class="stat-label">Avg Daily Steps</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">7.8</div>
+                        <div class="stat-label">Sleep Quality Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">74</div>
+                        <div class="stat-label">Heart Rate (bpm)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">6.2</div>
+                        <div class="stat-label">Fall Risk Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="enter-btn" id="enter-dashboard">
+                <i class="fas fa-arrow-right"></i>
+                View My Dashboard
+            </button>
+        </div>
+
+        <i class="fas fa-heartbeat medical-icon icon-1"></i>
+        <i class="fas fa-stethoscope medical-icon icon-2"></i>
+        <i class="fas fa-hospital medical-icon icon-3"></i>
+    </div>
+
+    <div id="dashboard">
+        <div class="header">
+            <div class="logo">
+                <a href="#" id="home-logo-dashboard">
+                    <span class="sense">sense</span>
+                    <span class="four">4</span>
+                    <span class="safety">safety</span>
+                </a>
+            </div>
+            <div class="patient-info-dash">
+                <div class="patient-name-dash">Sarah Martinez</div>
+                <div class="patient-id">
+                    <span>ID: P7439</span>
+                    <span>Room: C-204</span>
+                    <span>Age: 47</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Patient Safety Dashboard</h1>
+                <div class="date-range">Monitoring Period: January 2024 - June 2025</div>
+            </div>
+
+            <div class="status-cards">
+                <div class="status-card moderate">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Fall Risk</h3>
+                    <div class="status-value">
+                        <span class="moderate-indicator">MODERATE</span>
+                    </div>
+                    <div class="status-note">Score: 6.2/10 | Requires monitoring</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-walking"></i> Daily Steps</h3>
+                    <div class="status-value">5,247</div>
+                    <div class="status-note">avg steps/day (Active)</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-tachometer-alt"></i> Walking Speed</h3>
+                    <div class="status-value" id="walking-speed-value">122.4</div>
+                    <div class="status-note">cm/sec average</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-heart"></i> Heart Rate</h3>
+                    <div class="status-value">74</div>
+                    <div class="status-note">bpm (Normal Range)</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-lungs"></i> Respiratory Rate</h3>
+                    <div class="status-value">18</div>
+                    <div class="status-note">breaths/min (Normal)</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-shoe-prints"></i> Cadence</h3>
+                    <div class="status-value">110</div>
+                    <div class="status-note">steps/min average</div>
+                </div>
+                <div class="status-card">
+                    <h3><i class="fas fa-bed"></i> Sleep Quality</h3>
+                    <div class="status-value">7.8</div>
+                    <div class="status-note">/10 (8.1 hrs avg/night)</div>
+                </div>
+            </div>
+
+            <div class="explanation-panel">
+                <h3><i class="fas fa-info-circle"></i> Quarterly Reporting Periods</h3>
+                <p style="margin-bottom: 1.5rem; color: var(--gray);">Our reports use quarterly periods to track your safety progress. Click on a quarter to view detailed data for that period:</p>
+
+                <div class="quarter-explanation">
+                    <div class="quarter-item active" data-quarter="q1">
+                        <div class="quarter-title">Q1 (First Quarter)</div>
+                        <div class="quarter-range">January - March</div>
+                        <div class="quarter-desc">Baseline assessment period where we establish your starting metrics</div>
+                    </div>
+                    <div class="quarter-item" data-quarter="q2">
+                        <div class="quarter-title">Q2 (Second Quarter)</div>
+                        <div class="quarter-range">April - June</div>
+                        <div class="quarter-desc">Progress tracking as you implement safety recommendations</div>
+                    </div>
+                    <div class="quarter-item" data-quarter="q3">
+                        <div class="quarter-title">Q3 (Third Quarter)</div>
+                        <div class="quarter-range">July - September</div>
+                        <div class="quarter-desc">Mid-year assessment to measure long-term progress</div>
+                    </div>
+                    <div class="quarter-item" data-quarter="q4">
+                        <div class="quarter-title">Q4 (Fourth Quarter)</div>
+                        <div class="quarter-range">October - December</div>
+                        <div class="quarter-desc">Year-end review to evaluate annual progress and set new goals</div>
+                    </div>
+                </div>
+
+                <div class="view-toggle">
+                    <button class="view-btn active" id="quarter-view-btn">
+                        <i class="fas fa-calendar-alt"></i> Quarter View
+                    </button>
+                    <button class="view-btn" id="full-view-btn">
+                        <i class="fas fa-chart-line"></i> Full View (All Data)
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('overview')">
+                    <i class="fas fa-chart-line"></i> Overview
+                </button>
+                <button class="tab" onclick="showTab('gait')">
+                    <i class="fas fa-walking"></i> Gait Analysis
+                </button>
+                <button class="tab" onclick="showTab('walking-speed')">
+                    <i class="fas fa-tachometer-alt"></i> Walking Speed
+                </button>
+                <button class="tab" onclick="showTab('tug-test')">
+                    <i class="fas fa-hourglass-half"></i> TUG Test
+                </button>
+                <button class="tab" onclick="showTab('fall-risk')">
+                    <i class="fas fa-exclamation-triangle"></i> Fall Risk
+                </button>
+                <button class="tab" onclick="showTab('health-alerts')">
+                    <i class="fas fa-bell"></i> Safety Alerts
+                </button>
+                <button class="tab" onclick="showTab('messages')">
+                    <i class="fas fa-comments"></i> Messages
+                </button>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-line"></i>
+                        Recent Gait & Health Metrics
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                    <div class="metric-summary">
+                        <div class="metric-card">
+                            <h4>Average Walking Speed</h4>
+                            <div class="metric-value" id="avg-walking-speed"></div>
+                            <div class="metric-note">Converted from steps/min</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Average Cadence</h4>
+                            <div class="metric-value">110 <small>steps/min</small></div>
+                            <div class="metric-note">Consistent with baseline</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Average Heart Rate</h4>
+                            <div class="metric-value">74 <small>bpm</small></div>
+                            <div class="metric-note">Within normal range</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Daily Steps</h4>
+                            <div class="metric-value">5,247 <small>avg</small></div>
+                            <div class="metric-note">18% increase from Q1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gait" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-walking"></i>
+                        Gait Analysis Report (Quarterly)
+                    </div>
+                    <p style="color: var(--gray);">This report tracks key gait metrics, including walking speed (steps/min), stride length (cm), and cadence (steps/min) to identify trends over time.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="gaitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="walking-speed" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Walking Speed Trends (cm/sec)
+                    </div>
+                    <p style="color: var(--gray);">This chart shows your average walking speed over the last four quarters. A steady or increasing trend is a positive sign.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="walkingSpeedChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tug-test" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-hourglass-half"></i>
+                        TUG Test Results (Timed Up & Go)
+                    </div>
+                    <p style="color: var(--gray);">The TUG test measures the time it takes to stand up, walk 3 meters, turn around, and sit back down. A higher time can indicate an increased risk of falling.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="tugChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fall-risk" class="tab-content">
+                <div class="chart-container">
+                    <div class="chart-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Fall Risk Assessment & Incidents
+                    </div>
+                    <p style="color: var(--gray);">This chart shows your quarterly fall risk score, along with any reported fall incidents and stumbles/trips/near falls.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="fallRiskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="health-alerts" class="tab-content">
+                <div class="comms-panel">
+                    <div class="comms-header">
+                        <h3 class="comms-title">Recent Safety Alerts</h3>
+                        <div class="date-range">Last 30 Days</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon"><i class="fas fa-exclamation"></i></div>
+                        <div class="alert-content">
+                            <h4>Moderate Fall Risk Detected</h4>
+                            <p>Your fall risk score has reached **6.2/10**, an increasing trend over the past 6 months. This indicates a moderate risk level requiring attention.</p>
+                            <div class="recommendation">
+                                <i class="fas fa-lightbulb"></i>
+                                **Recommendation:** A physical therapy evaluation is recommended to address the underlying causes of this increased risk.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon heart"><i class="fas fa-heartbeat"></i></div>
+                        <div class="alert-content">
+                            <h4>Heart Rate Variability Pattern</h4>
+                            <p>An elevated heart rate pattern was detected during the hours of **02:00-04:00 AM** over the past week. This can be a sign of poor sleep or other issues.</p>
+                            <div class="recommendation">
+                                <i class="fas fa-lightbulb"></i>
+                                **Recommendation:** A sleep study may be advised to evaluate the pattern and rule out any sleep-related health conditions.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-icon"><i class="fas fa-exclamation"></i></div>
+                        <div class="alert-content">
+                            <h4>Decreased Daily Activity</h4>
+                            <p>Your average daily step count has declined by **18%** over the last two weeks, from a baseline of **5,247** to **4,290** steps/day.</p>
+                            <div class="recommendation">
+                                <i class="fas fa-lightbulb"></i>
+                                **Recommendation:** Your care team is monitoring this trend. Please make an effort to maintain a consistent walking routine to avoid a continued decline.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="messages" class="tab-content">
+                <div class="comms-panel">
+                    <div class="comms-header">
+                        <h3 class="comms-title">Messages from Your Care Team</h3>
+                        <div class="comms-tabs">
+                            <button class="comms-tab active" id="inbox-tab">Inbox (3)</button>
+                            <button class="comms-tab" id="sent-tab">Sent</button>
+                        </div>
+                    </div>
+                    <div class="message-list" id="inbox-messages">
+                        <div class="message-item">
+                            <div class="message-header">
+                                <div class="message-sender">Dr. Evans, MD</div>
+                                <div class="message-time">2 hours ago</div>
+                            </div>
+                            <div class="message-content">
+                                Hi Sarah, I've reviewed your latest reports and your vitals are looking great. Your recent heart rate is well within normal limits. Let's touch base at your next appointment.
+                            </div>
+                            <div class="message-actions">
+                                <button class="action-btn reply-btn" data-sender="Dr. Evans"><i class="fas fa-reply"></i> Reply</button>
+                                <button class="action-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                        <div class="message-item">
+                            <div class="message-header">
+                                <div class="message-sender">Theresa Chen, PT</div>
+                                <div class="message-time">Yesterday</div>
+                            </div>
+                            <div class="message-content">
+                                Sarah, I saw the alert about your unsteadiness. Let's focus on some balance and core exercises during our next session on Thursday. Please remember to use your cane on uneven surfaces.
+                            </div>
+                            <div class="message-actions">
+                                <button class="action-btn reply-btn" data-sender="Theresa Chen"><i class="fas fa-reply"></i> Reply</button>
+                                <button class="action-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                        <div class="message-item">
+                            <div class="message-header">
+                                <div class="message-sender">System Alert</div>
+                                <div class="message-time">3 days ago</div>
+                            </div>
+                            <div class="message-content">
+                                Your latest data has been successfully uploaded and processed. All dashboard metrics have been updated.
+                            </div>
+                            <div class="message-actions">
+                                <button class="action-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-list" id="sent-messages" style="display: none;">
+                        <div class="message-item">
+                            <div class="message-header">
+                                <div class="message-sender">You to Dr. Evans</div>
+                                <div class="message-time">Yesterday</div>
+                            </div>
+                            <div class="message-content">
+                                Thank you for the update, Dr. Evans. I've been feeling much better with the new medication. Looking forward to our next appointment.
+                            </div>
+                            <div class="message-actions">
+                                <button class="action-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="compose-area">
+                        <div class="compose-header">Compose New Message</div>
+                        <div class="form-group">
+                            <label for="recipient">Recipient</label>
+                            <select id="recipient">
+                                <optgroup label="Medical Team">
+                                    <option value="Dr. Evans">Dr. Evans</option>
+                                    <option value="Theresa Chen">Theresa Chen, PT</option>
+                                    <option value="Care Team">General Care Team</option>
+                                </optgroup>
+                                <optgroup label="Family & Caregivers">
+                                    <option value="John Martinez">John Martinez (Husband)</option>
+                                    <option value="Emily Martinez">Emily Martinez (Daughter)</option>
+                                    <option value="Maria Rodriguez">Maria Rodriguez (Caregiver)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message-body">Message</label>
+                            <textarea id="message-body" placeholder="Type your message here..."></textarea>
+                        </div>
+                        <button class="send-btn" id="send-message-btn"><i class="fas fa-paper-plane"></i> Send Message</button>
+                        <div class="success-message" id="message-success">
+                            <i class="fas fa-check-circle"></i> Your message has been sent successfully!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            &copy; 2025 sense4safety. All Rights Reserved.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const welcomePage = document.getElementById('welcome-page');
+            const dashboard = document.getElementById('dashboard');
+            const enterBtn = document.getElementById('enter-dashboard');
+            const homeLogoWelcome = document.getElementById('home-logo-welcome');
+            const homeLogoDashboard = document.getElementById('home-logo-dashboard');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const quarterItems = document.querySelectorAll('.quarter-item');
+            const quarterViewBtn = document.getElementById('quarter-view-btn');
+            const fullViewBtn = document.getElementById('full-view-btn');
+            const inboxTab = document.getElementById('inbox-tab');
+            const sentTab = document.getElementById('sent-tab');
+            const inboxMessages = document.getElementById('inbox-messages');
+            const sentMessages = document.getElementById('sent-messages');
+            const sendMessageBtn = document.getElementById('send-message-btn');
+            const messageSuccess = document.getElementById('message-success');
+            const replyButtons = document.querySelectorAll('.reply-btn');
+
+            // Data from the provided dataset
+            const dataset = {
+                overviewLabels: ['Jan 2024', 'Feb 2024', 'Mar 2024', 'Apr 2024', 'May 2024', 'Jun 2024', 'Jul 2024', 'Aug 2024', 'Sep 2024', 'Oct 2024', 'Nov 2024', 'Dec 2024', 'Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025', 'Jun 2025'],
+                heartRate: [72, 71, 73, 74, 76, 75, 77, 76, 74, 73, 75, 74, 76, 75, 74, 73, 74, 74],
+                dailySteps: [5200, 5350, 5180, 5420, 5680, 5790, 5650, 5480, 5320, 5150, 4980, 4850, 4920, 5100, 5280, 5350, 5240, 5160],
+                gaitLabels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025'],
+                walkingSpeedStepsPerMin: [68, 71, 69, 66, 64, 67],
+                strideLength: [122, 125, 120, 118, 115, 119],
+                cadence: [110, 115, 108, 105, 102, 108],
+                tugLabels: ['Jan 2024', 'Mar 2024', 'May 2024', 'Jul 2024', 'Sep 2024', 'Nov 2024', 'Jan 2025', 'Mar 2025', 'May 2025'],
+                tugTimes: [13.2, 13.8, 13.5, 14.1, 14.8, 15.2, 15.6, 15.1, 14.9],
+                fallRiskLabels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025'],
+                fallRiskScores: [4.2, 4.8, 5.1, 5.8, 6.2, 6.0],
+                fallIncidents: [0, 1, 0, 2, 1, 0],
+                nearMissEvents: [2, 3, 4, 6, 5, 3]
+            };
+
+            // Conversion from steps/min to cm/sec (approximate)
+            const convertStepsPerMinToCmPerSec = (data) => {
+                return data.map(value => Math.round(value * 1.8 * 10) / 10);
+            };
+
+            // Converted walking speed data
+            const walkingSpeedCmPerSec = convertStepsPerMinToCmPerSec(dataset.walkingSpeedStepsPerMin);
+
+            // Track current view mode
+            let currentViewMode = 'quarter'; // 'quarter' or 'full'
+
+            // Function to show the dashboard
+            const showDashboard = () => {
+                welcomePage.style.display = 'none';
+                dashboard.style.display = 'flex';
+                initializeCharts();
+            };
+
+            // Function to return to the welcome page
+            const showWelcomePage = (event) => {
+                event.preventDefault();
+                dashboard.style.display = 'none';
+                welcomePage.style.display = 'flex';
+            };
+
+            if (enterBtn) {
+                enterBtn.addEventListener('click', showDashboard);
+            }
+
+            if (homeLogoWelcome) {
+                homeLogoWelcome.addEventListener('click', showWelcomePage);
+            }
+            if (homeLogoDashboard) {
+                homeLogoDashboard.addEventListener('click', showWelcomePage);
+            }
+
+            // Function to switch tabs
+            window.showTab = function(tabId) {
+                tabs.forEach(tab => tab.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                document.querySelector(`.tab[onclick="showTab('${tabId}')"]`).classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            };
+
+            // Function to handle quarter selection
+            function selectQuarter(quarter) {
+                quarterItems.forEach(item => item.classList.remove('active'));
+                quarter.classList.add('active');
+
+                const quarterId = quarter.getAttribute('data-quarter');
+                updateChartsForQuarter(quarterId);
+            }
+
+            // Add event listeners to quarter items
+            quarterItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    if (currentViewMode === 'quarter') {
+                        selectQuarter(item);
+                    }
+                });
+            });
+
+            // Function to update charts based on selected quarter
+            function updateChartsForQuarter(quarterId) {
+                // Get quarter index (0-5 for Q1 2024 to Q2 2025)
+                const quarterIndex = getQuarterIndex(quarterId);
+
+                // Update walking speed value
+                document.getElementById('walking-speed-value').textContent = walkingSpeedCmPerSec[quarterIndex];
+                document.getElementById('avg-walking-speed').innerHTML = `${walkingSpeedCmPerSec[quarterIndex]} <small>cm/sec</small>`;
+
+                // Update charts with filtered data for the selected quarter
+                updateChartData(quarterIndex);
+            }
+
+            // Function to get quarter index based on quarter ID
+            function getQuarterIndex(quarterId) {
+                switch(quarterId) {
+                    case 'q1': return 0; // Q1 2024
+                    case 'q2': return 1; // Q2 2024
+                    case 'q3': return 2; // Q3 2024
+                    case 'q4': return 3; // Q4 2024
+                    default: return 0;
+                }
+            }
+
+            // Function to update chart data based on selected quarter
+            function updateChartData(quarterIndex) {
+                // Update health chart with data for the selected quarter
+                if (window.myHealthChart) {
+                    const quarterMonths = getQuarterMonths(quarterIndex);
+                    const filteredHeartRate = quarterMonths.map(monthIndex => dataset.heartRate[monthIndex]);
+                    const filteredDailySteps = quarterMonths.map(monthIndex => dataset.dailySteps[monthIndex]);
+                    const filteredCadence = quarterMonths.map(monthIndex => dataset.cadence[Math.floor(monthIndex/3)]);
+
+                    window.myHealthChart.data.labels = quarterMonths.map(monthIndex => dataset.overviewLabels[monthIndex]);
+                    window.myHealthChart.data.datasets[0].data = filteredHeartRate;
+                    window.myHealthChart.data.datasets[1].data = filteredDailySteps;
+                    window.myHealthChart.data.datasets[2].data = filteredCadence;
+                    window.myHealthChart.update();
+                }
+
+                // Update gait chart with data for the selected quarter
+                if (window.myGaitChart) {
+                    const quarterDataIndex = quarterIndex;
+                    window.myGaitChart.data.datasets[0].data = [dataset.walkingSpeedStepsPerMin[quarterDataIndex]];
+                    window.myGaitChart.data.datasets[1].data = [dataset.strideLength[quarterDataIndex]];
+                    window.myGaitChart.data.datasets[2].data = [dataset.cadence[quarterDataIndex]];
+                    window.myGaitChart.update();
+                }
+
+                // Update walking speed chart with data for the selected quarter
+                if (window.myWalkingSpeedChart) {
+                    const quarterDataIndex = quarterIndex;
+                    window.myWalkingSpeedChart.data.datasets[0].data = [walkingSpeedCmPerSec[quarterDataIndex]];
+                    window.myWalkingSpeedChart.update();
+                }
+
+                // Update fall risk chart with data for the selected quarter
+                if (window.myFallRiskChart) {
+                    const quarterDataIndex = quarterIndex;
+                    window.myFallRiskChart.data.datasets[0].data = [dataset.fallRiskScores[quarterDataIndex]];
+                    window.myFallRiskChart.data.datasets[1].data = [dataset.fallIncidents[quarterDataIndex]];
+                    window.myFallRiskChart.data.datasets[2].data = [dataset.nearMissEvents[quarterDataIndex]];
+                    window.myFallRiskChart.update();
+                }
+            }
+
+            // Function to get month indices for a quarter
+            function getQuarterMonths(quarterIndex) {
+                const startMonth = quarterIndex * 3;
+                return [startMonth, startMonth + 1, startMonth + 2];
+            }
+
+            // Function to switch between quarter view and full view
+            function switchViewMode(mode) {
+                currentViewMode = mode;
+
+                // Update button states
+                quarterViewBtn.classList.toggle('active', mode === 'quarter');
+                fullViewBtn.classList.toggle('active', mode === 'full');
+
+                // Update quarter items appearance
+                quarterItems.forEach(item => {
+                    if (mode === 'quarter') {
+                        item.style.opacity = '1';
+                        item.style.cursor = 'pointer';
+                    } else {
+                        item.style.opacity = '0.7';
+                        item.style.cursor = 'default';
+                    }
+                });
+
+                // Reset to first quarter if switching to quarter view
+                if (mode === 'quarter') {
+                    selectQuarter(quarterItems[0]);
+                } else {
+                    // Show all data in full view
+                    updateChartsForFullView();
+                }
+            }
+
+            // Function to update charts for full view (all data)
+            function updateChartsForFullView() {
+                // Update walking speed value to show latest
+                document.getElementById('walking-speed-value').textContent = walkingSpeedCmPerSec[walkingSpeedCmPerSec.length - 1];
+                document.getElementById('avg-walking-speed').innerHTML = `${walkingSpeedCmPerSec[walkingSpeedCmPerSec.length - 1]} <small>cm/sec</small>`;
+
+                // Update charts with all data
+                if (window.myHealthChart) {
+                    window.myHealthChart.data.labels = dataset.overviewLabels;
+                    window.myHealthChart.data.datasets[0].data = dataset.heartRate;
+                    window.myHealthChart.data.datasets[1].data = dataset.dailySteps;
+                    window.myHealthChart.data.datasets[2].data = dataset.cadence;
+                    window.myHealthChart.update();
+                }
+
+                if (window.myGaitChart) {
+                    window.myGaitChart.data.datasets[0].data = dataset.walkingSpeedStepsPerMin;
+                    window.myGaitChart.data.datasets[1].data = dataset.strideLength;
+                    window.myGaitChart.data.datasets[2].data = dataset.cadence;
+                    window.myGaitChart.update();
+                }
+
+                if (window.myWalkingSpeedChart) {
+                    window.myWalkingSpeedChart.data.datasets[0].data = walkingSpeedCmPerSec;
+                    window.myWalkingSpeedChart.update();
+                }
+
+                if (window.myFallRiskChart) {
+                    window.myFallRiskChart.data.datasets[0].data = dataset.fallRiskScores;
+                    window.myFallRiskChart.data.datasets[1].data = dataset.fallIncidents;
+                    window.myFallRiskChart.data.datasets[2].data = dataset.nearMissEvents;
+                    window.myFallRiskChart.update();
+                }
+            }
+
+            // Add event listeners to view toggle buttons
+            quarterViewBtn.addEventListener('click', () => switchViewMode('quarter'));
+            fullViewBtn.addEventListener('click', () => switchViewMode('full'));
+
+            // Message functionality
+            inboxTab.addEventListener('click', () => {
+                inboxTab.classList.add('active');
+                sentTab.classList.remove('active');
+                inboxMessages.style.display = 'block';
+                sentMessages.style.display = 'none';
+            });
+
+            sentTab.addEventListener('click', () => {
+                sentTab.classList.add('active');
+                inboxTab.classList.remove('active');
+                sentMessages.style.display = 'block';
+                inboxMessages.style.display = 'none';
+            });
+
+            // Reply button functionality
+            replyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const sender = button.getAttribute('data-sender');
+                    document.getElementById('recipient').value = sender;
+                    document.getElementById('message-body').focus();
+                    showTab('messages');
+                });
+            });
+
+            // Send message functionality
+            sendMessageBtn.addEventListener('click', () => {
+                const recipient = document.getElementById('recipient').value;
+                const messageBody = document.getElementById('message-body').value;
+
+                if (!messageBody.trim()) {
+                    alert('Please enter a message');
+                    return;
+                }
+
+                // In a real application, you would send this to a server
+                // For this demo, we'll just show a success message
+                messageSuccess.style.display = 'block';
+                document.getElementById('message-body').value = '';
+
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    messageSuccess.style.display = 'none';
+                }, 3000);
+
+                // Switch to sent tab and add the message
+                sentTab.click();
+
+                // Create a new message item for the sent messages
+                const newMessage = document.createElement('div');
+                newMessage.className = 'message-item';
+                newMessage.innerHTML = `
+                    <div class="message-header">
+                        <div class="message-sender">You to ${recipient}</div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                    <div class="message-content">
+                        ${messageBody}
+                    </div>
+                    <div class="message-actions">
+                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                `;
+
+                // Add delete functionality to the new message
+                const deleteBtn = newMessage.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function() {
+                    newMessage.remove();
+                });
+
+                sentMessages.prepend(newMessage);
+            });
+
+            // Delete message functionality
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const messageItem = this.closest('.message-item');
+                    messageItem.remove();
+                });
+            });
+
+            function initializeCharts() {
+                // Destroy existing charts to prevent duplication
+                if (window.myHealthChart) window.myHealthChart.destroy();
+                if (window.myGaitChart) window.myGaitChart.destroy();
+                if (window.myWalkingSpeedChart) window.myWalkingSpeedChart.destroy();
+                if (window.myTugChart) window.myTugChart.destroy();
+                if (window.myFallRiskChart) window.myFallRiskChart.destroy();
+
+                // Update static values
+                document.getElementById('walking-speed-value').textContent = walkingSpeedCmPerSec[walkingSpeedCmPerSec.length - 1];
+                document.getElementById('avg-walking-speed').innerHTML = `${walkingSpeedCmPerSec[walkingSpeedCmPerSec.length - 1]} <small>cm/sec</small>`;
+
+                const healthCtx = document.getElementById('healthChart').getContext('2d');
+                const gaitCtx = document.getElementById('gaitChart').getContext('2d');
+                const walkingSpeedCtx = document.getElementById('walkingSpeedChart').getContext('2d');
+                const tugCtx = document.getElementById('tugChart').getContext('2d');
+                const fallRiskCtx = document.getElementById('fallRiskChart').getContext('2d');
+
+                // Health Chart
+                window.myHealthChart = new Chart(healthCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dataset.overviewLabels,
+                        datasets: [
+                            {
+                                label: 'Avg Heart Rate (bpm)',
+                                data: dataset.heartRate,
+                                borderColor: 'rgba(231, 76, 60, 1)',
+                                backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                                fill: true,
+                                tension: 0.3,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Avg Daily Steps',
+                                data: dataset.dailySteps,
+                                borderColor: 'rgba(46, 204, 113, 1)',
+                                backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                                fill: true,
+                                tension: 0.3,
+                                yAxisID: 'y1'
+                            },
+                             {
+                                label: 'Avg Cadence (steps/min)',
+                                data: dataset.cadence,
+                                borderColor: 'rgba(52, 152, 219, 1)',
+                                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                                fill: true,
+                                tension: 0.3,
+                                yAxisID: 'y'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Value'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: true,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Steps'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Gait Chart
+                window.myGaitChart = new Chart(gaitCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dataset.gaitLabels,
+                        datasets: [
+                            {
+                                label: 'Walking Speed (steps/min)',
+                                data: dataset.walkingSpeedStepsPerMin,
+                                backgroundColor: 'rgba(44, 94, 146, 0.7)',
+                                borderColor: 'rgba(44, 94, 146, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Stride Length (cm)',
+                                data: dataset.strideLength,
+                                backgroundColor: 'rgba(76, 157, 206, 0.7)',
+                                borderColor: 'rgba(76, 157, 206, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Cadence (steps/min)',
+                                data: dataset.cadence,
+                                backgroundColor: 'rgba(92, 219, 149, 0.7)',
+                                borderColor: 'rgba(92, 219, 149, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Value'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Walking Speed Chart
+                window.myWalkingSpeedChart = new Chart(walkingSpeedCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dataset.fallRiskLabels,
+                        datasets: [{
+                            label: 'Avg Walking Speed (cm/sec)',
+                            data: walkingSpeedCmPerSec,
+                            backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Walking Speed (cm/sec)'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // TUG Test Chart
+                window.myTugChart = new Chart(tugCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dataset.tugLabels,
+                        datasets: [
+                            {
+                                label: 'TUG Test Time (seconds)',
+                                data: dataset.tugTimes,
+                                borderColor: 'rgba(243, 156, 18, 1)',
+                                backgroundColor: 'rgba(243, 156, 18, 0.2)',
+                                fill: true,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'Normal Range (Age 40-50)',
+                                data: [13, 13, 13, 13, 13, 13, 13, 13, 13],
+                                borderColor: 'rgba(46, 204, 113, 0.8)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Time (seconds)'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Fall Risk Chart - Updated to use "Stumbles/Trips/Near Falls"
+                window.myFallRiskChart = new Chart(fallRiskCtx, {
+                    type: 'line',
+                    data: {
+                        labels: dataset.fallRiskLabels,
+                        datasets: [
+                            {
+                                label: 'Fall Risk Score (0-10)',
+                                data: dataset.fallRiskScores,
+                                borderColor: 'rgba(231, 76, 60, 1)',
+                                backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                                yAxisID: 'y',
+                                fill: true
+                            },
+                            {
+                                label: 'Actual Fall Incidents',
+                                data: dataset.fallIncidents,
+                                type: 'bar',
+                                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                                yAxisID: 'y1'
+                            },
+                            {
+                                label: 'Stumbles/Trips/Near Falls',
+                                data: dataset.nearMissEvents,
+                                type: 'bar',
+                                backgroundColor: 'rgba(243, 156, 18, 0.7)',
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Fall Risk Score'
+                                },
+                                min: 0,
+                                max: 10
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Events'
+                                },
+                                min: 0,
+                                grid: {
+                                    drawOnChartArea: false,
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
